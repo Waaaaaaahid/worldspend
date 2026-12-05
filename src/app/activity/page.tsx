@@ -13,6 +13,8 @@ interface ActivityItem {
   countryName: string;
   flag: string;
   timestamp: string;
+  amountUSD?: number;
+  isDemo?: boolean;
 }
 
 export default function ActivityPage() {
@@ -76,6 +78,16 @@ export default function ActivityPage() {
                   </Link>{" "}
                   purchased <span className="text-[#38BDF8]">{item.productName}</span> · {item.flag}{" "}
                   {item.countryName}
+                  {typeof item.amountUSD === "number" && (
+                    <span className="ml-2 font-mono-num text-[#E9C47A]">
+                      ${item.amountUSD.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  )}
+                  {item.isDemo ? (
+                    <span className="ml-2 rounded border border-amber-400/30 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-amber-300">Demo</span>
+                  ) : (
+                    <span className="ml-2 rounded border border-emerald-400/30 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-emerald-300">Verified</span>
+                  )}
                 </div>
               </div>
               <span className="text-[11px] font-mono-num text-[#94A3B8] shrink-0">
