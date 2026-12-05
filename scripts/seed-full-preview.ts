@@ -90,7 +90,7 @@ async function main() {
     process.exit(1);
   }
 
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, { dbName: "world-spend" });
   console.log("Connected to MongoDB.");
 
   // 1. Clean only previous isDemo: true or legacy @demo.worldspend.local / DEMO- records (never touch real records)
