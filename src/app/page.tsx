@@ -26,6 +26,8 @@ export default async function HomePage() {
     flag: string;
     timestamp: string;
     summary: string;
+    amountUSD: number;
+    isDemo: boolean;
   }> = [];
 
   if (isDatabaseConfigured()) {
@@ -33,7 +35,7 @@ export default async function HomePage() {
     const txs = await Transaction.find({ isEligible: true, paymentStatus: "verified" })
       .sort({ verifiedAt: -1 })
       .limit(10)
-      .select("username productName countryCode verifiedAt")
+      .select("username productName countryCode normalizedAmountUSD verifiedAt isDemo")
       .lean();
 
     activityItems = txs.map((t) => {
@@ -46,6 +48,8 @@ export default async function HomePage() {
         countryName: meta?.name ?? t.countryCode,
         flag: meta?.flag ?? getFlagEmoji(t.countryCode),
         timestamp: (t.verifiedAt ?? new Date()).toISOString(),
+        amountUSD: t.normalizedAmountUSD,
+        isDemo: Boolean(t.isDemo),
         summary: `${t.username} purchased ${t.productName} · ${meta?.name ?? t.countryCode}`,
       };
     });
