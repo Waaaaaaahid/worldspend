@@ -58,7 +58,7 @@ export async function getGlobalStats(): Promise<GlobalStats> {
 
   const [txAgg, participatingCountries, registeredParticipants] = await Promise.all([
     Transaction.aggregate<{ totalSpending: number; totalCount: number }>([
-      { $match: { isEligible: true, paymentStatus: "verified" } },
+      { $match: { isEligible: true, paymentStatus: "verified", isDemo: { $ne: true } } },
       {
         $group: {
           _id: null,
@@ -171,6 +171,7 @@ export async function getCountryLeaderboard(params: {
   const matchStage: Record<string, unknown> = {
     isEligible: true,
     paymentStatus: "verified",
+    isDemo: { $ne: true },
   };
   if (since) matchStage.verifiedAt = { $gte: since };
 
