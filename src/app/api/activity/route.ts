@@ -23,7 +23,7 @@ export async function GET(req: Request) {
     const txs = await Transaction.find(match)
       .sort({ verifiedAt: -1 })
       .limit(limit)
-      .select("username productName countryCode verifiedAt")
+      .select("username productName countryCode normalizedAmountUSD verifiedAt isDemo")
       .lean();
 
     const items = txs.map((t) => {
@@ -36,6 +36,8 @@ export async function GET(req: Request) {
         countryName: meta?.name ?? t.countryCode,
         flag: meta?.flag ?? getFlagEmoji(t.countryCode),
         timestamp: t.verifiedAt,
+        amountUSD: t.normalizedAmountUSD,
+        isDemo: Boolean(t.isDemo),
         summary: `${t.username} purchased ${t.productName} · ${meta?.name ?? t.countryCode}`,
       };
     });
