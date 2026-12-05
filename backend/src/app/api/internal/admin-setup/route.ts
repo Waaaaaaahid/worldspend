@@ -32,8 +32,9 @@ export async function POST(request: NextRequest) {
     if (!db) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
 
     const locks = db.connection.collection("admin_setup_locks");
+    await locks.createIndex({ setupKey: 1 }, { unique: true });
     try {
-      await locks.insertOne({ _id: "initial-admin-setup", startedAt: new Date(), status: "running" });
+      await locks.insertOne({ setupKey: "initial-admin-setup", startedAt: new Date(), status: "running" });
     } catch {
       return NextResponse.json({ error: "Admin setup has already been used or is currently running." }, { status: 409 });
     }
@@ -60,10 +61,10 @@ export async function POST(request: NextRequest) {
         await User.create({ username, email, passwordHash, countryCode: "IN", role: "admin", isVerified: true, isSuspended: false, isDemo: false });
       }
 
-      await locks.updateOne({ _id: "initial-admin-setup" }, { $set: { status: "completed", completedAt: new Date(), email } });
+      await locks.updateOne({ setupKey: "initial-admin-setup" }, { $set: { status: "completed", completedAt: new Date(), email } });
       return NextResponse.json({ success: true, message: "Admin account is ready. Remove ADMIN_SETUP_TOKEN from Render now." });
     } catch (error) {
-      await locks.deleteOne({ _id: "initial-admin-setup", status: "running" });
+      await locks.deleteOne({ setupKey: "initial-admin-setup", status: "running" });
       throw error;
     }
   } catch (error) {
