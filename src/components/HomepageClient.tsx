@@ -38,6 +38,8 @@ interface ActivityItem {
   flag: string;
   timestamp: string;
   summary: string;
+  amountUSD: number;
+  isDemo: boolean;
 }
 
 interface CompareResponse {
@@ -96,6 +98,26 @@ export function HomepageClient({
   const [countrySearch, setCountrySearch] = useState("");
   const [individuals, setIndividuals] = useState<IndividualLeaderboardRow[]>(initialIndividuals);
   const [activity, setActivity] = useState<ActivityItem[]>(initialActivity);
+  const [toastIndex, setToastIndex] = useState(0);
+  const [toastVisible, setToastVisible] = useState(false);
+
+  // Rotate through verified contributions without inventing activity.
+  useEffect(() => {
+    if (activity.length === 0) return;
+    let showTimer: ReturnType<typeof setTimeout>;
+    const rotate = () => {
+      setToastVisible(true);
+      showTimer = setTimeout(() => setToastVisible(false), 5600);
+      setToastIndex((current) => (current + 1) % activity.length);
+    };
+    const first = setTimeout(rotate, 1800);
+    const interval = setInterval(rotate, 8200);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(showTimer);
+      clearInterval(interval);
+    };
+  }, [activity]);
   const [products, setProducts] = useState<ProductSummary[]>([]);
   const [participateTab, setParticipateTab] = useState<"boost" | "memberships">("boost");
 
@@ -180,6 +202,46 @@ export function HomepageClient({
   return (
     <div className="bg-[#060913] text-[#F8FAFC]">
       <LiveTickerBar countries={countries} />
+      {activity.length > 0 && (
+        <div
+          className={`fixed z-[80] bottom-5 left-4 sm:left-6 w-[min(360px,calc(100vw-2rem))] transition-all duration-500 ${toastVisible ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0 pointer-events-none"}`}
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {(() => {
+            const item = activity[toastIndex % activity.length];
+            if (!item) return null;
+            return (
+              <div className="relative overflow-hidden rounded-xl border border-[#D6A85C]/25 bg-[#10141D]/95 p-4 shadow-[0_18px_60px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl">
+                <div className="absolute inset-y-0 left-0 w-[2px] bg-gradient-to-b from-[#E9C47A] to-[#9B7136]" />
+                <div className="flex items-start gap-3">
+                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/10 bg-[#202733]">
+                    <img
+                      src={`https://flagcdn.com/${item.countryCode.toLowerCase()}.svg`}
+                      alt={`${item.countryName} flag`}
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+                      <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-emerald-300">Verified activity</span>
+                      {item.isDemo && <span className="rounded border border-amber-400/30 px-1.5 py-0.5 text-[8px] uppercase tracking-wider text-amber-300">Demo</span>}
+                    </div>
+                    <p className="truncate text-sm font-semibold text-[#F4F1EA]">
+                      {item.username} <span className="font-normal text-[#A5ADBA]">from {item.countryName}</span>
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#A5ADBA]">
+                      contributed <strong className="font-mono-num text-[#E9C47A]">${item.amountUSD.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> to their country&apos;s index.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
       {/* Configuration notice if DATABASE_URL is not yet configured */}
       {!stats.configured && (
         <div className="border-b border-[#38BDF8]/30 bg-[#0D1322]">
