@@ -27,6 +27,7 @@ export async function connectDB(): Promise<typeof mongoose | null> {
 
   if (!cached.promise) {
     cached.promise = mongoose.connect(uri, {
+      dbName: "world-spend",
       bufferCommands: false,
       maxPoolSize: 10,
     });
