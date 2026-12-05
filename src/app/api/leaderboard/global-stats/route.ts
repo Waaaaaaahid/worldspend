@@ -1,12 +1,5 @@
-import { NextResponse } from "next/server";
-import { getGlobalStats } from "@/lib/leaderboard";
+import { proxyToBackend } from "@/lib/backend-proxy";
 
-export async function GET() {
-  try {
-    const stats = await getGlobalStats();
-    return NextResponse.json(stats);
-  } catch (err) {
-    console.error("[GLOBAL_STATS_ERROR]", err);
-    return NextResponse.json({ error: "Failed to load global stats." }, { status: 500 });
-  }
+export async function GET(req: Request) {
+  return proxyToBackend(req, "/api/leaderboard/global-stats");
 }
