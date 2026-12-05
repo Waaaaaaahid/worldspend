@@ -135,22 +135,7 @@ async function main() {
     { upsert: true }
   );
 
-  // 4. Seed Admin User if credentials provided
-  const adminEmail = process.env.SEED_ADMIN_EMAIL || "admin@worldspend.global";
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "ChangeMeNow123!";
-  const existingAdmin = await User.findOne({ email: adminEmail });
-  if (!existingAdmin) {
-    const hash = await bcrypt.hash(adminPassword, 12);
-    await User.create({
-      username: "ws_admin",
-      email: adminEmail,
-      passwordHash: hash,
-      countryCode: "US",
-      role: "admin",
-      isVerified: true,
-    });
-    console.log(`Created admin user: ${adminEmail}`);
-  }
+  // Admin accounts are provisioned only by the backend's env-driven seed:admin command.
 
   // 5. Optional --demo data for staging/preview
   if (process.argv.includes("--demo")) {
