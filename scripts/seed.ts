@@ -23,7 +23,7 @@ async function main() {
     process.exit(1);
   }
 
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, { dbName: "world-spend" });
   console.log("Connected to MongoDB.");
 
   // 1. Seed Countries (zeroed real totals until verified transactions occur)
