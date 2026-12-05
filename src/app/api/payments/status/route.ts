@@ -1,6 +1,5 @@
-import { NextResponse } from "next/server";
-import { getPaymentGatewayStatus } from "@/lib/payments";
+import { proxyToBackend } from "@/lib/backend-proxy";
 
-export async function GET() {
-  return NextResponse.json(getPaymentGatewayStatus());
+export async function GET(request: Request) {
+  return proxyToBackend(request, "/api/payments/status");
 }
