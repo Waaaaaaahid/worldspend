@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -101,21 +101,32 @@ export function HomepageClient({
   const [toastIndex, setToastIndex] = useState(0);
   const [toastVisible, setToastVisible] = useState(false);
 
-  // Rotate through verified contributions without inventing activity.
+  // Show each verified activity once per browser session; never loop old notifications.
+  const seenActivityIds = useRef<Set<string>>(new Set());
   useEffect(() => {
-    if (activity.length === 0) return;
-    let showTimer: ReturnType<typeof setTimeout>;
-    const rotate = () => {
+    const unseen = activity.filter((item) => !seenActivityIds.current.has(item.id));
+    if (unseen.length === 0) return;
+
+    let nextTimer: ReturnType<typeof setTimeout> | undefined;
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
+    let index = 0;
+
+    const showNext = () => {
+      if (index >= unseen.length) return;
+      const item = unseen[index];
+      seenActivityIds.current.add(item.id);
+      const itemIndex = activity.findIndex((entry) => entry.id === item.id);
+      setToastIndex(itemIndex >= 0 ? itemIndex : 0);
       setToastVisible(true);
-      showTimer = setTimeout(() => setToastVisible(false), 5600);
-      setToastIndex((current) => (current + 1) % activity.length);
+      hideTimer = setTimeout(() => setToastVisible(false), 5600);
+      index += 1;
+      if (index < unseen.length) nextTimer = setTimeout(showNext, 8200);
     };
-    const first = setTimeout(rotate, 1800);
-    const interval = setInterval(rotate, 8200);
+
+    nextTimer = setTimeout(showNext, 1800);
     return () => {
-      clearTimeout(first);
-      clearTimeout(showTimer);
-      clearInterval(interval);
+      if (nextTimer) clearTimeout(nextTimer);
+      if (hideTimer) clearTimeout(hideTimer);
     };
   }, [activity]);
   const [products, setProducts] = useState<ProductSummary[]>([]);
