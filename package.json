@@ -15,7 +15,7 @@
     "bcryptjs": "^3.0.3",
     "framer-motion": "^14.14.0",
     "jose": "^6.2.19",
-    "lucide-react": "^1.87.0",
+    "lucide-react": "^1.89.0",
     "mongoose": "^9.13.2",
     "next": "16.5.0",
     "react": "19.3.1",
