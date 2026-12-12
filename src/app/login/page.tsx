@@ -55,6 +55,31 @@ export default function LoginPage() {
           </div>
         )}
 
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs text-[#94A3B8]">Password</label>
+              <Link href="/forgot-password" className="text-[11px] text-[#38BDF8] hover:underline">
+                Forgot password?
+              </Link>
+            </div>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full px-3.5 py-2.5 text-sm bg-[#060913] border border-[#1E293B] rounded text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 bg-[#38BDF8] text-[#060913] font-semibold text-sm rounded hover:bg-[#7DD3FC] disabled:opacity-50"
+          >
+            {loading ? "Signing in..." : "Sign In"}
+          </button>
+        </form>
+
         <a
           href="/api/auth/google"
           className="w-full min-h-12 flex items-center justify-center gap-3 rounded border border-[#334155] bg-[#080D19] px-4 py-3 text-sm font-semibold text-[#F8FAFC] transition hover:border-[#38BDF8]/60 hover:bg-[#111B2D]"
@@ -83,31 +108,6 @@ export default function LoginPage() {
               className="w-full px-3.5 py-2.5 text-sm bg-[#060913] border border-[#1E293B] rounded text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]"
             />
           </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs text-[#94A3B8]">Password</label>
-              <Link href="/forgot-password" className="text-[11px] text-[#38BDF8] hover:underline">
-                Forgot password?
-              </Link>
-            </div>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#060913] border border-[#1E293B] rounded text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-[#38BDF8] text-[#060913] font-semibold text-sm rounded hover:bg-[#7DD3FC] disabled:opacity-50"
-          >
-            {loading ? "Signing in..." : "Sign In"}
-          </button>
-        </form>
 
         <p className="text-xs text-center text-[#94A3B8]">
           New to WORLD SPEND?{" "}
