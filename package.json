@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "framer-motion": "^14.14.0",
+    "framer-motion": "^15.0.2",
     "jose": "^6.2.19",
     "lucide-react": "^1.87.0",
     "mongoose": "^9.13.2",
