@@ -244,7 +244,7 @@ export function HomepageClient({
                       {item.username} <span className="font-normal text-[#A5ADBA]">from {item.countryName}</span>
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#A5ADBA]">
-                      contributed <strong className="font-mono-num text-[#E9C47A]">${item.amountUSD.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> to their country&apos;s index.
+                      contributed <strong className="font-mono-num text-[#E9C47A]">${(Number.isFinite(Number(item.amountUSD)) ? Number(item.amountUSD) : 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> to their country&apos;s index.
                     </p>
                   </div>
                 </div>
