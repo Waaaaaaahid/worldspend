@@ -25,7 +25,17 @@ const securityHeaders = [
   },
 ];
 
+const backendUrl = (process.env.BACKEND_API_URL || "").replace(/\/$/, "");
+
 const nextConfig: NextConfig = {
+  async rewrites() {
+    if (!backendUrl) return [];
+    return {
+      beforeFiles: [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   poweredByHeader: false,
   turbopack: {
     rules: {
